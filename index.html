@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEH v12 Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #0f1318;
+    --surface2: #161b24;
+    --border: #1e2a38;
+    --accent: #00e5ff;
+    --accent2: #ff4560;
+    --green: #00ff88;
+    --text: #c8d8e8;
+    --text-dim: #4a6070;
+    --text-bright: #e8f4ff;
+    --mono: 'Share Tech Mono', monospace;
+    --sans: 'Rajdhani', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  /* Scanline effect */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,229,255,0.015) 2px,
+      rgba(0,229,255,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Noise texture */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9998;
+    opacity: 0.4;
+  }
+
+  header {
+    width: 100%;
+    max-width: 860px;
+    padding: 32px 24px 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .logo-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .logo-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-bright);
+    text-transform: uppercase;
+  }
+
+  .logo-title span {
+    color: var(--accent);
+  }
+
+  .stats {
+    display: flex;
+    gap: 24px;
+    align-items: flex-end;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .stat-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-bright);
+    line-height: 1;
+  }
+
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--accent2); }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  main {
+    width: 100%;
+    max-width: 860px;
+    padding: 0 24px 80px;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 0.5s ease;
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  /* Question card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 40px;
+    margin-bottom: 24px;
+    position: relative;
+    animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .q-number {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    background: rgba(0,229,255,0.08);
+    padding: 4px 10px;
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 2px;
+  }
+
+  .q-domain {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text-bright);
+    letter-spacing: 0.3px;
+  }
+
+  .question-text pre.output {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    overflow-x: auto;
+    line-height: 1.6;
+    color: #a8d8b0;
+    white-space: pre;
+  }
+
+  .question-text code.cmd {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.25);
+    border-radius: 3px;
+    padding: 5px 12px;
+    color: var(--accent);
+    display: inline-block;
+    margin: 4px 0;
+  }
+
+  .question-text ol, .question-text ul {
+    margin: 12px 0 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .question-text li {
+    line-height: 1.5;
+    color: var(--text);
+    font-size: 15px;
+  }
+
+  /* Options */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.05);
+    transform: translateX(4px);
+  }
+
+  .option.disabled { cursor: default; }
+
+  .option.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.06);
+  }
+
+  .option.correct {
+    border-color: var(--green);
+    background: rgba(0,255,136,0.08);
+    animation: pulse-green 0.4s ease;
+  }
+
+  .option.wrong {
+    border-color: var(--accent2);
+    background: rgba(255,69,96,0.08);
+    animation: shake 0.4s ease;
+  }
+
+  .option.reveal-correct {
+    border-color: var(--green);
+    background: rgba(0,255,136,0.05);
+    opacity: 0.85;
+  }
+
+  @keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(0,255,136,0.4); }
+    100% { box-shadow: 0 0 0 8px rgba(0,255,136,0); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .option-letter {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    background: var(--border);
+    border-radius: 2px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s ease;
+  }
+
+  .option:hover:not(.disabled) .option-letter {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .option.correct .option-letter {
+    background: var(--green);
+    color: var(--bg);
+  }
+
+  .option.wrong .option-letter {
+    background: var(--accent2);
+    color: var(--bg);
+  }
+
+  .option.reveal-correct .option-letter {
+    background: var(--green);
+    color: var(--bg);
+  }
+
+  .option-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+    letter-spacing: 0.2px;
+  }
+
+  .option.correct .option-text,
+  .option.reveal-correct .option-text { color: var(--green); }
+  .option.wrong .option-text { color: var(--accent2); }
+
+  .option-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option.correct .option-icon,
+  .option.wrong .option-icon,
+  .option.reveal-correct .option-icon { opacity: 1; }
+
+  /* Feedback */
+  .feedback {
+    background: var(--surface2);
+    border-radius: 3px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    animation: fadeIn 0.3s ease;
+    margin-bottom: 28px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .feedback.correct-fb {
+    border-left: 3px solid var(--green);
+    color: var(--green);
+  }
+
+  .feedback.wrong-fb {
+    border-left: 3px solid var(--accent2);
+    color: var(--accent2);
+  }
+
+  .feedback-icon { font-size: 20px; }
+
+  .feedback-text {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    border: 1px solid;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--text-dim);
+    color: var(--text);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Results screen */
+  .results-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 60px 40px;
+    text-align: center;
+    animation: cardIn 0.5s ease;
+  }
+
+  .results-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .results-score-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .results-score {
+    font-family: var(--mono);
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .results-score.pass { color: var(--green); text-shadow: 0 0 30px rgba(0,255,136,0.3); }
+  .results-score.fail { color: var(--accent2); text-shadow: 0 0 30px rgba(255,69,96,0.3); }
+
+  .results-verdict {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    color: var(--text-dim);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 480px;
+    margin: 0 auto 48px;
+  }
+
+  .results-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 20px 12px;
+  }
+
+  .results-stat-val {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 4px;
+  }
+
+  .results-stat-lbl {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* Mode selector */
+  .mode-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    align-items: center;
+  }
+
+  .mode-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+
+  .mode-btn {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 7px 16px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-dim);
+    transition: all 0.15s;
+  }
+
+  .mode-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,255,0.06);
+  }
+
+  .mode-btn:hover:not(.active) {
+    border-color: var(--text-dim);
+    color: var(--text);
+  }
+
+  /* Glow border anim */
+  .card.answered {
+    border-color: rgba(0,229,255,0.2);
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .stats { flex-wrap: wrap; }
+    .card { padding: 24px 20px; }
+    .results-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-tag">// ethical hacking</div>
+    <div class="logo-title">CEH <span>v12</span> Practice</div>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value" id="stat-score">0</div>
+      <div class="stat-label">Score</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value green" id="stat-correct">0</div>
+      <div class="stat-label">Correct</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value red" id="stat-wrong">0</div>
+      <div class="stat-label">Wrong</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-streak">0</div>
+      <div class="stat-label">Streak</div>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Rendered by JS -->
+</main>
+
+<script>
+// questions_data.js defines ALL_QUESTIONS[]
+</script>
+<script src="questions_data.js"></script>
+<script>
+const SAVE_KEY = 'ceh_quiz_v1';
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const state = {
+  all: [...ALL_QUESTIONS],
+  deck: [],
+  wrongIds: [],
+  current: null,
+  answered: false,
+  selected: null,
+  correct: 0,
+  wrong: 0,
+  streak: 0,
+  bestStreak: 0,
+  total: 0,
+  mode: 'random',
+  quizDone: false,
+  started: false,
+};
+
+// ─── PERSIST ──────────────────────────────────────────────────────────────────
+function saveProgress() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      deckIds:      state.deck.map(q => q.id),
+      currentId:    state.current ? state.current.id : null,
+      currentOpts:  state.current ? state.current.options : null,
+      answered:     state.answered,
+      selected:     state.selected,
+      wrongIds:     state.wrongIds,
+      correct:      state.correct,
+      wrong:        state.wrong,
+      streak:       state.streak,
+      bestStreak:   state.bestStreak,
+      total:        state.total,
+      mode:         state.mode,
+      started:      state.started,
+    }));
+  } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    const byId = Object.fromEntries(state.all.map(q => [q.id, q]));
+    state.mode       = d.mode       || 'random';
+    state.correct    = d.correct    || 0;
+    state.wrong      = d.wrong      || 0;
+    state.streak     = d.streak     || 0;
+    state.bestStreak = d.bestStreak || 0;
+    state.total      = d.total      || 0;
+    state.wrongIds   = d.wrongIds   || [];
+    state.started    = d.started    || false;
+    state.answered   = d.answered   || false;
+    state.selected   = d.selected   || null;
+    state.deck = (d.deckIds || []).map(id => byId[id]).filter(Boolean);
+    if (d.currentId && byId[d.currentId]) {
+      const q = byId[d.currentId];
+      const opts = d.currentOpts && d.currentOpts.length === q.options.length
+        ? d.currentOpts : shuffle(q.options);
+      state.current = { ...q, options: opts };
+    }
+    return state.started;
+  } catch(e) { return false; }
+}
+
+function clearProgress() {
+  try { localStorage.removeItem(SAVE_KEY); } catch(e) {}
+}
+
+// ─── SHUFFLE ──────────────────────────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function letters(i) { return 'ABCDE'[i]; }
+
+// ─── INIT DECK ────────────────────────────────────────────────────────────────
+function initDeck() {
+  let pool;
+  if (state.mode === 'wrong') {
+    const byId = Object.fromEntries(state.all.map(q => [q.id, q]));
+    pool = state.wrongIds.map(id => byId[id]).filter(Boolean);
+    if (!pool.length) { alert('No wrong answers saved yet!'); return false; }
+  } else {
+    pool = [...state.all];
+  }
+  state.deck = state.mode === 'sequential' ? pool : shuffle(pool);
+  state.quizDone = false;
+  return true;
+}
+
+// ─── NEXT QUESTION ────────────────────────────────────────────────────────────
+function nextQuestion() {
+  if (state.deck.length === 0) {
+    state.quizDone = true;
+    saveProgress();
+    render();
+    return;
+  }
+  const q = state.deck.shift();
+  state.current = { ...q, options: shuffle(q.options) };
+  state.answered = false;
+  state.selected = null;
+  saveProgress();
+  render();
+}
+
+// ─── HANDLE ANSWER ────────────────────────────────────────────────────────────
+function handleAnswer(idx) {
+  if (state.answered) return;
+  const choice = state.current.options[idx];
+  state.answered = true;
+  state.selected = choice;
+  state.total++;
+  const isCorrect = choice === state.current.correct;
+  if (isCorrect) {
+    state.correct++;
+    state.streak++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+    state.wrongIds = state.wrongIds.filter(id => id !== state.current.id);
+  } else {
+    state.wrong++;
+    state.streak = 0;
+    if (!state.wrongIds.includes(state.current.id)) state.wrongIds.push(state.current.id);
+  }
+  updateStats();
+  saveProgress();
+  render();
+}
+
+// ─── UPDATE STATS ─────────────────────────────────────────────────────────────
+function updateStats() {
+  const pct = state.total > 0 ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById('stat-score').textContent = pct + '%';
+  document.getElementById('stat-correct').textContent = state.correct;
+  document.getElementById('stat-wrong').textContent = state.wrong;
+  document.getElementById('stat-streak').textContent = state.streak;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function render() {
+  updateStats();
+  const app = document.getElementById('app');
+  if (state.quizDone)  { renderResults(app);  return; }
+  if (!state.current)  { renderStart(app);    return; }
+  renderQuestion(app);
+}
+
+// ─── START SCREEN ─────────────────────────────────────────────────────────────
+function renderStart(app) {
+  const hasSave    = state.total > 0 || (state.started && state.deck.length > 0);
+  const wrongCount = state.wrongIds.length;
+  const pct        = state.total > 0 ? Math.round((state.correct / state.total) * 100) : 0;
+
+  const resumeSection = hasSave ? `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:20px 24px;margin-bottom:20px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:3px;margin-bottom:10px">// SAVED SESSION</div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px">
+        <div><span style="font-family:var(--mono);font-size:20px;color:var(--text-bright)">${state.correct}</span><span style="font-size:11px;color:var(--text-dim);margin-left:6px;letter-spacing:1px;text-transform:uppercase">correct</span></div>
+        <div><span style="font-family:var(--mono);font-size:20px;color:var(--accent2)">${state.wrong}</span><span style="font-size:11px;color:var(--text-dim);margin-left:6px;letter-spacing:1px;text-transform:uppercase">wrong</span></div>
+        <div><span style="font-family:var(--mono);font-size:20px;color:var(--text-bright)">${pct}%</span><span style="font-size:11px;color:var(--text-dim);margin-left:6px;letter-spacing:1px;text-transform:uppercase">score</span></div>
+        <div><span style="font-family:var(--mono);font-size:20px;color:var(--text-bright)">${state.deck.length}</span><span style="font-size:11px;color:var(--text-dim);margin-left:6px;letter-spacing:1px;text-transform:uppercase">remaining</span></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="resumeQuiz()" style="padding:10px 22px;font-size:12px">▶ &nbsp;Resume</button>
+        <button class="btn btn-secondary" onclick="startFresh()" style="padding:10px 22px;font-size:12px">↺ &nbsp;New Quiz</button>
+      </div>
+    </div>` : '';
+
+  const wrongSection = wrongCount > 0 ? `
+    <div style="background:rgba(255,69,96,0.06);border:1px solid rgba(255,69,96,0.25);border-radius:3px;padding:18px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--accent2);letter-spacing:3px;margin-bottom:6px">// WRONG ANSWERS</div>
+        <div style="font-size:14px;color:var(--text)"><span style="font-family:var(--mono);font-size:18px;color:var(--accent2);font-weight:700">${wrongCount}</span> question${wrongCount !== 1 ? 's' : ''} to review</div>
+      </div>
+      <button class="btn" style="border-color:var(--accent2);color:var(--accent2);background:transparent;padding:10px 22px;font-size:12px" onclick="startWrongMode()">⟳ &nbsp;Drill Wrong Answers</button>
+    </div>` : '';
+
+  const newSection = !hasSave ? `
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:20px">${state.all.length} total questions &nbsp;·&nbsp; Start a new session below</div>` : '';
+
+  app.innerHTML = `
+    <div class="card" style="padding:40px">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:4px;margin-bottom:14px">// READY TO INITIALIZE</div>
+      <div style="font-size:28px;font-weight:700;color:var(--text-bright);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px">CEH <span style="color:var(--accent)">v12</span> Practice Quiz</div>
+      ${resumeSection}
+      ${wrongSection}
+      ${newSection}
+      <div class="mode-bar" style="margin-bottom:20px">
+        <span class="mode-label">Mode:</span>
+        <button class="mode-btn ${state.mode === 'random'     ? 'active':''}" onclick="setMode('random')">Random</button>
+        <button class="mode-btn ${state.mode === 'sequential' ? 'active':''}" onclick="setMode('sequential')">Sequential</button>
+      </div>
+      ${hasSave
+        ? `<button class="btn btn-secondary" onclick="confirmRestart()" style="font-size:12px;padding:10px 22px;border-color:rgba(255,69,96,0.4);color:var(--accent2)">🗑 &nbsp;Clear All Data</button>`
+        : `<button class="btn btn-primary" onclick="startFresh()" style="font-size:14px;padding:13px 36px">▶ &nbsp;Start Quiz</button>`
+      }
+    </div>`;
+}
+
+// ─── QUESTION SCREEN ──────────────────────────────────────────────────────────
+function renderQuestion(app) {
+  const q           = state.current;
+  const isAnswered  = state.answered;
+  const correctAnswer = q.correct;
+
+  const optionsHTML = q.options.map((opt, i) => {
+    let cls = 'option', icon = '';
+    if (isAnswered) {
+      cls += ' disabled';
+      if (opt === correctAnswer && opt === state.selected) { cls += ' correct';        icon = '✓'; }
+      else if (opt === state.selected)                     { cls += ' wrong';          icon = '✗'; }
+      else if (opt === correctAnswer)                      { cls += ' reveal-correct'; icon = '✓'; }
+    }
+    return `<div class="${cls}" ${isAnswered ? '' : `onclick="handleAnswer(${i})"`}>
+      <div class="option-letter">${letters(i)}</div>
+      <div class="option-text">${escapeHtml(opt)}</div>
+      <div class="option-icon">${icon}</div>
+    </div>`;
+  }).join('');
+
+  const feedbackHTML = isAnswered ? `
+    <div class="feedback ${state.selected === correctAnswer ? 'correct-fb' : 'wrong-fb'}">
+      <div class="feedback-icon">${state.selected === correctAnswer ? '✅' : '❌'}</div>
+      <div>
+        <div class="feedback-text">${state.selected === correctAnswer ? 'Correct!' : 'Incorrect'}</div>
+        ${state.selected !== correctAnswer
+          ? `<div style="font-size:13px;color:var(--text);margin-top:4px">Correct answer: <strong style="color:var(--green)">${escapeHtml(correctAnswer)}</strong></div>`
+          : ''}
+      </div>
+    </div>` : '';
+
+  const wrongDrillBadge = state.mode === 'wrong'
+    ? `<div style="font-family:var(--mono);font-size:10px;color:var(--accent2);padding:3px 8px;background:rgba(255,69,96,0.1);border:1px solid rgba(255,69,96,0.3);border-radius:2px">WRONG DRILL</div>` : '';
+  const prevWrongBadge = state.wrongIds.includes(q.id) && state.mode !== 'wrong'
+    ? `<div style="font-family:var(--mono);font-size:10px;color:var(--accent2);padding:3px 8px;background:rgba(255,69,96,0.08);border:1px solid rgba(255,69,96,0.2);border-radius:2px">previously wrong</div>` : '';
+  const streakBadge = state.streak >= 3
+    ? `<div style="font-family:var(--mono);font-size:10px;color:var(--accent);padding:3px 8px;background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);border-radius:2px">🔥 ${state.streak} streak</div>` : '';
+
+  const btnRow = isAnswered ? `
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="nextQuestion()">Next &nbsp;→</button>
+      <button class="btn btn-secondary" onclick="skipQuestion()">Skip</button>
+      <button class="btn btn-secondary" onclick="goHome()" style="margin-left:auto">⌂ &nbsp;Menu</button>
+    </div>` : `
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="skipQuestion()">Skip</button>
+      <button class="btn btn-secondary" onclick="goHome()" style="margin-left:auto">⌂ &nbsp;Menu</button>
+    </div>`;
+
+  const done     = state.total;
+  const deckSize = state.mode === 'wrong' ? state.wrongIds.length : state.all.length;
+  const progress = Math.min((done / deckSize * 100), 100).toFixed(1);
+
+  app.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="mode-bar" style="margin-bottom:0">
+        <span class="mode-label">Mode:</span>
+        <button class="mode-btn ${state.mode==='random'?'active':''}" onclick="setMode('random')">Random</button>
+        <button class="mode-btn ${state.mode==='sequential'?'active':''}" onclick="setMode('sequential')">Sequential</button>
+        ${wrongDrillBadge}
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">${done} answered &nbsp;·&nbsp; ${state.deck.length} left</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <div class="card ${isAnswered ? 'answered' : ''}">
+      <div class="q-meta">
+        <div class="q-number">Q${String(q.id).padStart(3,'0')}</div>
+        <div class="q-domain">CEH v12</div>
+        ${prevWrongBadge}${streakBadge}
+      </div>
+      <p class="question-text">${q.questionHtml ? q.questionHtml : escapeHtml(q.question)}</p>
+    </div>
+    <div class="options">${optionsHTML}</div>
+    ${feedbackHTML}
+    ${btnRow}`;
+}
+
+// ─── RESULTS SCREEN ───────────────────────────────────────────────────────────
+function renderResults(app) {
+  const pct        = state.total > 0 ? Math.round((state.correct / state.total) * 100) : 0;
+  const pass       = pct >= 70;
+  const wrongCount = state.wrongIds.length;
+
+  app.innerHTML = `
+    <div class="results-card" style="position:relative">
+      <div class="results-score-label">Final Score</div>
+      <div class="results-score ${pass ? 'pass' : 'fail'}">${pct}%</div>
+      <div class="results-verdict">${pass ? '✓ PASS' : '✗ FAIL'}</div>
+      <div class="results-grid">
+        <div class="results-stat"><div class="results-stat-val">${state.correct}</div><div class="results-stat-lbl">Correct</div></div>
+        <div class="results-stat"><div class="results-stat-val">${state.wrong}</div><div class="results-stat-lbl">Wrong</div></div>
+        <div class="results-stat"><div class="results-stat-val">${state.bestStreak}</div><div class="results-stat-lbl">Best Streak</div></div>
+      </div>
+      <div class="btn-row" style="justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="startFresh()">↺ &nbsp;New Quiz</button>
+        ${wrongCount > 0
+          ? `<button class="btn" style="border-color:var(--accent2);color:var(--accent2);background:transparent" onclick="startWrongMode()">⟳ &nbsp;Drill ${wrongCount} Wrong Answer${wrongCount!==1?'s':''}</button>`
+          : `<div style="font-size:13px;color:var(--green);font-family:var(--mono);display:flex;align-items:center">✓ No wrong answers!</div>`}
+        <button class="btn btn-secondary" onclick="confirmRestart()" style="border-color:rgba(255,69,96,0.4);color:var(--accent2)">🗑 &nbsp;Clear All Data</button>
+      </div>
+    </div>`;
+}
+
+// ─── HELPERS / ACTIONS ────────────────────────────────────────────────────────
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function setMode(m) {
+  state.mode = m;
+  saveProgress();
+  if (!state.current) render();
+}
+
+function goHome() {
+  saveProgress();
+  state.current  = null;
+  state.answered = false;
+  state.selected = null;
+  render();
+}
+
+function resumeQuiz() {
+  if (!state.current) nextQuestion();
+  else { state.quizDone = false; render(); }
+}
+
+function startFresh() {
+  state.correct = 0; state.wrong = 0; state.streak = 0;
+  state.bestStreak = 0; state.total = 0;
+  state.current = null; state.answered = false; state.selected = null;
+  state.quizDone = false; state.started = true;
+  if (state.mode === 'wrong') state.mode = 'random';
+  if (!initDeck()) return;
+  saveProgress();
+  nextQuestion();
+}
+
+function startWrongMode() {
+  state.mode = 'wrong';
+  state.correct = 0; state.wrong = 0; state.streak = 0;
+  state.bestStreak = 0; state.total = 0;
+  state.current = null; state.answered = false; state.selected = null;
+  state.quizDone = false; state.started = true;
+  if (!initDeck()) return;
+  saveProgress();
+  nextQuestion();
+}
+
+function skipQuestion() {
+  if (state.current) state.deck.push({ ...state.current });
+  state.answered = false; state.selected = null;
+  if (state.deck.length === 0) { state.quizDone = true; saveProgress(); render(); return; }
+  nextQuestion();
+}
+
+function confirmRestart() {
+  if (confirm('Clear all saved progress and wrong answers? This cannot be undone.')) {
+    clearProgress();
+    Object.assign(state, {
+      deck:[], current:null, answered:false, selected:null,
+      wrongIds:[], correct:0, wrong:0, streak:0, bestStreak:0,
+      total:0, mode:'random', quizDone:false, started:false,
+    });
+    updateStats();
+    render();
+  }
+}
+
+// ─── KEYBOARD SHORTCUTS ───────────────────────────────────────────────────────
+
+// ─── BOOT ─────────────────────────────────────────────────────────────────────
+loadProgress();
+updateStats();
+render();
+</script>
+</body>
+</html>
