@@ -8,6 +8,6 @@ Static HTML/JavaScript quiz prepared for GitHub Pages.
 - `questions_data.js` — quiz question data
 - `.nojekyll` — tells GitHub Pages to serve files directly
 
-## Publish
+## Live Website
 
-Open the repository's **Settings → Pages**, select **Deploy from a branch**, then choose `main` and `/ (root)`.
+[Open the CEH v12 Quiz](https://loukious.github.io/ceh-quiz/)
