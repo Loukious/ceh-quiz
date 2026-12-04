@@ -149,6 +149,6 @@ These are retained for compatibility with existing question IDs and saved quiz p
 - 1462 records and 1462 unique IDs.
 - 0 invalid answer keys, exact duplicate options or empty fields.
 - 10 exact normalized duplicate pairs retained.
-- 96 original main-branch records changed cumulatively across all four review passes.
-- 0 new questions relative to main; no original IDs removed.
+- 96 records changed relative to the current main branch (the previous import PR was merged).
+- No additional questions or removed IDs in this audit; all 1,462 existing records are retained.
 - No browser end-to-end test performed. The remaining items may still contain semantic inaccuracies, ambiguous choices, or outdated assumptions; a complete individually sourced verification remains outstanding.
